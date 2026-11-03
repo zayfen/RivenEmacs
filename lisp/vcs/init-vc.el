@@ -77,9 +77,17 @@
   (setq ediff-split-window-function 'split-window-horizontally)
   (setq ediff-window-setup-function 'ediff-setup-windows-plain)
 
-  ;; Always expand org buffers in ediff mode.
-  (with-eval-after-load 'outline
-    (add-hook 'ediff-prepare-buffer-hook #'org-show-all)))
+  ;; Always expand org buffers in ediff mode.  `org.el' is loaded lazily
+  ;; (via `org-mode-hook'), so the hook must not assume `org-show-all'
+  ;; is defined: guard on the buffer's major mode and on Org being loaded.
+  (add-hook
+   'ediff-prepare-buffer-hook
+   (defun +ediff--reveal-org-h ()
+     "Unfold folded Org content when Ediff prepares a buffer.
+No-op when the buffer is not in `org-mode' or Org is not loaded yet."
+     (when (and (derived-mode-p 'org-mode)
+                (fboundp 'org-show-all))
+       (org-show-all)))))
 
 
 ;; config smerge-mode
