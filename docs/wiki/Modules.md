@@ -43,7 +43,7 @@ concern. Each `.el` file follows the module template (see
 | `init-pair.el` | `smartparens` for prog/text/markdown; auto-newline after `{` RET. |
 | `init-fold.el` | `treesit-fold` (`M-i` toggle, falls back to `hs-minor-mode`), `hideif` for C/C++. |
 | `init-crux.el` | `crux` (editing/buffer conveniences). |
-| `init-markdown.el` | `markdown-ts-appear` rendered Markdown on the built-in `markdown-ts-mode`; `markdown-mode` remains the fallback (conceal, scaled headers). `grip-mode` browser preview (`C-c l p p`), rich `C-c l` keymap shared by both modes. |
+| `init-markdown.el` | `markdown-ts-appear` rendered Markdown on the built-in `markdown-ts-mode`; `markdown-mode` remains the fallback (conceal, scaled headers). `etaf-md` renders a file into an ordinary Emacs buffer: reading view (`C-c l p r`) and side-by-side live preview (`C-c l p s`). `grip-mode` browser preview (`C-c l p p`), rich `C-c l` keymap shared by both modes. |
 | `init-autosave.el` | `super-save` (idle save, save on switch-window). |
 | `init-undo.el` | `vundo` (`M-_`), `undo-fu` (undo/redo), `undo-fu-session` (persisted, compressed). |
 | `init-editorconfig.el` | builtin `editorconfig-mode`. |

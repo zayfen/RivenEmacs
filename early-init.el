@@ -113,9 +113,14 @@
 ;; (`allow-unsigned') because MELPA does not sign its packages, while GNU and
 ;; Nongnu do.  Users who only install from signed archives can set it to
 ;; `all' or `good' for a stricter supply chain.
+;;
+;; `etaf' is the upstream archive that publishes `etaf-md' and its
+;; dependencies (etaf, etaf-ui, etaf-doc, etaf-media, ebox, ecss); none of
+;; them are on GNU/Nongnu ELPA or MELPA.  Keep this list in sync with init.el.
 (setq package-archives '(("gnu"    . "https://mirrors.tuna.tsinghua.edu.cn/elpa/gnu/")
                          ("nongnu" . "https://mirrors.tuna.tsinghua.edu.cn/elpa/nongnu/")
-                         ("melpa"  . "https://mirrors.tuna.tsinghua.edu.cn/elpa/melpa/")))
+                         ("melpa"  . "https://mirrors.tuna.tsinghua.edu.cn/elpa/melpa/")
+                         ("etaf"   . "https://etaf.top/packages/")))
 
 (defun riven/initialize-package-system ()
   "Initialize package.el after RivenEmacs package directories are configured."

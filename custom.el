@@ -12,7 +12,7 @@
  '(package-selected-packages
    '(ace-window agent-shell aggressive-indent-mode ai-code apheleia cape cargo color-rg corfu crux dape dashboard deadgrep
                 devdocs diff-hl dirvish docker dockerfile-mode doom-modeline dumb-jump easysession eat ef-themes
-                eglot-booster elfeed-goodies embark-consult emmet-mode envrc exec-path-from-shell expand-region
+                eglot-booster elfeed-goodies embark-consult emmet-mode envrc etaf-md exec-path-from-shell expand-region
                 fancy-compilation fanyi flymake-eslint flymake-quickdef general ghostel git-modes git-timemachine
                 goggles goto-last-change gpt-extensions grip-mode hydra iedit jinx kotlin-ts-mode ligature magit-todos
                 marginalia mcp nerd-icons-corfu olivetti orderless org-appear org-modern org-ql org-transclusion pet plz

@@ -120,6 +120,48 @@ the markdown grammars are installed.  Install them with
   :bind (:map markdown-mode-command-map
          ("g" . grip-mode)))
 
+;; etaf-md renders Markdown as a reading view in an ordinary Emacs buffer, so
+;; isearch, scrolling and window splitting keep working.  `etaf-md-open'
+;; shows the rendered document in the current window (`q' returns to the
+;; source) and `etaf-md-preview' toggles a side-by-side live preview.
+(use-package etaf-md
+  :ensure t
+  :commands (etaf-md-open etaf-md-preview))
+
+;; etaf-doc colours a code block with the faces of its major mode, but etaf-doc
+;; 0.1.2 copies Emacs weight symbols such as `semi-bold' straight into the
+;; style while Ebox only accepts CSS weights.  A single keyword face then makes
+;; the whole document fail with `ebox-error'.  That is the normal case here:
+;; `riven/apply-theme-face-overrides' gives `font-lock-keyword-face' a
+;; `semi-bold' weight and the `markdown-header-face's above are `extra-bold'.
+;; Translate the symbols until upstream does.
+(defconst +etaf-doc-emacs-weights
+  '((ultra-light . 100) (extra-light . 200) (light . 300) (normal . 400)
+    (medium . 500) (semi-bold . 600) (bold . 700) (extra-bold . 800)
+    (ultra-bold . 900))
+  "CSS font weight for each Emacs face weight.")
+
+(defun +etaf-doc-css-face-props (props)
+  "Return a copy of PROPS spelled with the weights and slants Ebox accepts.
+PROPS is the style plist returned by `etaf-doc-highlight--face-props'."
+  (let ((weight (plist-get props :font-weight))
+        (slant (plist-get props :font-style))
+        (copy (copy-sequence props)))
+    (when (and weight
+               (symbolp weight)
+               (not (memq weight '(normal bold bolder lighter))))
+      (setq copy (plist-put copy :font-weight
+                            (or (cdr (assq weight +etaf-doc-emacs-weights))
+                                weight))))
+    (when (memq slant '(reverse-oblique reverse-italic))
+      (setq copy (plist-put copy :font-style
+                            (if (eq slant 'reverse-italic) 'italic 'oblique))))
+    copy))
+
+(with-eval-after-load 'etaf-doc-highlight
+  (advice-add 'etaf-doc-highlight--face-props :filter-return
+              #'+etaf-doc-css-face-props))
+
 ;; Markdown Live Commands - C-c l
 (defvar riven/markdown-command-map (make-sparse-keymap)
   "RivenEmacs Markdown insert/navigation commands under `C-c l'.")
@@ -192,6 +234,8 @@ natively in current markdown-mode releases."
     (define-key map (kbd "_") #'markdown-insert-line-break)
     ;; Preview
     (define-key map (kbd "p p") #'grip-mode)
+    (define-key map (kbd "p r") #'etaf-md-open)
+    (define-key map (kbd "p s") #'etaf-md-preview)
     (define-key map (kbd "p e") #'markdown-export)
     (define-key map (kbd "p o") #'markdown-open)
     (define-key map (kbd "p v") #'markdown-live-preview-mode)

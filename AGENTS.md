@@ -226,6 +226,19 @@ do not recreate `lisp/custom.el` (it would shadow the built-in `custom`).
 - **Terminal**: `ghostel` is the primary terminal (`C-c t t`); `eat` and
   `vterm` are declared as fallbacks (`lisp/tools/init-terminal.el`).
 
+## Markdown
+
+- `.md` files open in `markdown-ts-mode` (see `lisp/editor/init-markdown.el`).
+  `etaf-md` renders a file into an ordinary Emacs buffer: `C-c l p r` opens the
+  reading view in the current window (`q` returns to the source) and
+  `C-c l p s` toggles a side-by-side live preview.  The packages come from the
+  ETAF archive (`https://etaf.top/packages/`), which is registered in both
+  `early-init.el` and `init.el`; keep the two `package-archives` lists in sync.
+- etaf-doc 0.1.2 hands Emacs weight symbols (`semi-bold`) to Ebox, which only
+  accepts CSS weights, so one bold keyword face fails the whole render.
+  `init-markdown.el` translates them with advice on
+  `etaf-doc-highlight--face-props`; drop it once upstream does this.
+
 ## Environment Variables
 
 - `DEFAULT_WORKSPACE`: Default project directory

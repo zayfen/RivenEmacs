@@ -249,6 +249,7 @@ the Git group (`C-c g G`).
 | `C-c m` | smerge resolution hydra (auto-enabled in conflicted files) | merge buffers |
 | `C-c C-e` | JSX tag ops (rename/jump/delete) | tsx-ts-mode |
 | `C-c l` | markdown insert/menu keymap (includes `p p` grip preview) | markdown-mode / markdown-ts-mode |
+| `C-c l p r` / `C-c l p s` | etaf-md rendered reading view in the current window (`q` returns to the source) / toggle the side-by-side live preview; `?` inside the view lists its keys (`n`/`p` headings, `M-t` theme, `[`/`]` width) | markdown-mode / markdown-ts-mode |
 | `C-c C-p` | grip live preview | legacy markdown-mode fallback only |
 | `<f5>` | toggle ef-themes (light `ef-deuteranopia-light` ↔ dark `ef-night` by default) | global |
 | `C-c D` | dape debug | prog |

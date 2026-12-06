@@ -38,7 +38,8 @@
       package-user-dir repo-dir
       package-archives '(("gnu"    . "https://mirrors.tuna.tsinghua.edu.cn/elpa/gnu/")
                          ("nongnu" . "https://mirrors.tuna.tsinghua.edu.cn/elpa/nongnu/")
-                         ("melpa"  . "https://mirrors.tuna.tsinghua.edu.cn/elpa/melpa/")))
+                         ("melpa"  . "https://mirrors.tuna.tsinghua.edu.cn/elpa/melpa/")
+                         ("etaf"   . "https://etaf.top/packages/")))
 
 (unless (fboundp 'riven/initialize-package-system)
   (defun riven/initialize-package-system ()
