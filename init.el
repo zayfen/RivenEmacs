@@ -69,7 +69,6 @@
   (require 'init-undo)
   (require 'init-autosave)
   (require 'init-which-key)
-  (require 'init-hydra)
   (require 'init-minibuffer)
   (require 'init-completion-ui)
   (require 'init-consult)

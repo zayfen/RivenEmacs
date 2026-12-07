@@ -93,44 +93,18 @@ No-op when the buffer is not in `org-mode' or Org is not loaded yet."
 ;; config smerge-mode
 (use-package smerge-mode
   :ensure nil
+  ;; `smerge-mode-map' is built from this prefix while the library loads, so it
+  ;; has to be set first.  `repeat-mode' (see init-default.el) then repeats the
+  ;; keep/navigate commands without the prefix: `C-c m n' followed by `p', `u',
+  ;; `l', `b', `a', `RET' and friends.
   :init
-;;rr  (setq smerge-command-prefix ")
-
+  (setq smerge-command-prefix "\C-cm")
   :config
-  ;; https://github.com/alphapapa/unpackaged.el#smerge-mode
-  (defhydra hydra/smerge
-    (:color pink :hint nil :post (smerge-auto-leave))
-    "
-^Move^       ^Keep^               ^Diff^                 ^Other^
-^^-----------^^-------------------^^---------------------^^-------
-_n_ext       _b_ase               _<_: upper/base        _C_ombine
-_p_rev       _u_pper              _=_: upper/lower       _r_esolve
-^^           _l_ower              _>_: base/lower        _k_ill current
-^^           _a_ll                _R_efine
-^^           _RET_: current       _E_diff
-"
-    ("n" smerge-next)
-    ("p" smerge-prev)
-    ("b" smerge-keep-base)
-    ("u" smerge-keep-upper)
-    ("l" smerge-keep-lower)
-    ("a" smerge-keep-all)
-    ("RET" smerge-keep-current)
-    ("\C-m" smerge-keep-current)
-    ("<" smerge-diff-base-upper)
-    ("=" smerge-diff-upper-lower)
-    (">" smerge-diff-base-lower)
-    ("R" smerge-refine)
-    ("E" smerge-ediff)
-    ("A" smerge-resolve-all "resolve all")
-    ("C" smerge-combine-with-next)
-    ("r" smerge-resolve)
-    ("k" smerge-kill-current)
-    ("q" nil "cancel" :color blue))
-
-  :bind (:map smerge-mode-map
-              ("C-c m" . hydra/smerge/body))
-  )
+  ;; The built-in `smerge-basic-map' has no keys for these two; add them so
+  ;; `C-c m' covers everything the retired hydra offered.
+  (progn
+    (define-key smerge-basic-map "A" #'smerge-resolve-all)
+    (define-key smerge-basic-map "k" #'smerge-kill-current)))
 
 ;; Make conflict resolution reachable without manually enabling smerge-mode:
 ;; `magit-merge'/`magit-rebase' visit conflicted files through find-file, and

@@ -26,7 +26,7 @@ RivenEmacs 是一个模块化的 Emacs 配置项目，具有清晰的目录结�
 ## 配置模块加载顺序
 
 1. **基础配置**: use-package, default, helper, theme, font, undo, autosave
-2. **第三方包**: which-key, general, hydra, consult, vertico, crux
+2. **第三方包**: which-key, consult, vertico, crux
 3. **编辑器功能**: editor, dired, format, jump, checker, pair, fold
 4. **IDE 功能**: lsp-bridge, citre, treesit
 5. **开发工具**: vc, debugger, envrc, project

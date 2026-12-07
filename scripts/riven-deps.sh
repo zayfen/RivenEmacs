@@ -55,7 +55,7 @@ Install groups:
   --ai        Agent CLI dependencies
   --mcp       MCP server/tool dependencies for gptel
   --markdown  Markdown live preview dependency (go-grip)
-  --spell     Spell-check dependencies for jinx (enchant/hunspell)
+  --spell     Spell-check dependencies for flyspell (hunspell/aspell)
   --extra     Optional quality-of-life tools (docker/clangd)
   --all       Install all groups
 
@@ -275,17 +275,17 @@ install_markdown() {
 }
 
 install_spell() {
-  log "Installing spell-check dependencies for jinx..."
+  log "Installing spell-check dependencies for flyspell..."
   if [[ "$PLATFORM" == "macos" ]]; then
     ensure_brew
-    brew_install enchant
     brew_install hunspell
+    brew_install aspell
   else
     ensure_apt
     run_cmd sudo apt-get update
-    apt_install enchant-2
     apt_install hunspell
     apt_install hunspell-en-us
+    apt_install aspell
   fi
 }
 
@@ -377,7 +377,7 @@ doctor() {
   echo "[Core - required]"
   check_cmd emacs required "Run RivenEmacs configuration" || required_failed=1
   check_cmd git required "Magit/diff-hl/version control" || required_failed=1
-  check_cmd rg required "consult-ripgrep/deadgrep search backend" || required_failed=1
+  check_cmd rg required "consult-ripgrep/project-find-regexp search backend" || required_failed=1
   if has_cmd fd || has_cmd fdfind; then
     ok "fd/fdfind (consult-fd backend)"
   else
@@ -426,12 +426,11 @@ doctor() {
   echo "[Feature-specific optional]"
   check_cmd go-grip optional "Markdown grip-mode live preview backend"
   check_cmd go optional "Install go-grip automatically"
-  if has_cmd enchant-2 || has_cmd enchant-lsmod-2 || has_cmd enchant; then
-    ok "enchant backend (jinx spell-check backend)"
+  if has_cmd hunspell || has_cmd aspell; then
+    ok "ispell backend (flyspell spell-check backend)"
   else
-    warn "enchant backend missing (jinx spell-check backend)"
+    warn "hunspell/aspell missing (flyspell spell-check backend)"
   fi
-  check_cmd hunspell optional "Dictionary backend for jinx/enchant"
   check_cmd zstd optional "undo-fu-session compression optimization"
   check_cmd docker optional "docker.el workflows"
   check_cmd cmake optional "tree-sitter/vterm native builds"
@@ -489,7 +488,7 @@ mcp:
   mcp-server-brave-search, tavily-mcp
 
 spell:
-  enchant-2(or enchant-lsmod-2/enchant), hunspell
+  hunspell (or aspell)
 
 environment variables:
   DEFAULT_WORKSPACE, DEEPSEEK_API_KEY, GROQ_API_KEY,

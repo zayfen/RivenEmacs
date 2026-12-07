@@ -1,37 +1,28 @@
 ;;; -*- coding: utf-8; lexical-binding: t -*-
 ;;; init-format.el --- Config for code format -*- lexical-binding: t; -*-
 
-(defcustom riven/aggressive-indent-max-size (* 3000 80)
-  "Buffers larger than this many bytes skip `aggressive-indent-mode'.
-Aggressive indent re-indents on every edit, which is prohibitively expensive
-in large buffers."
+(defcustom riven/autoformat-max-size (* 3000 80)
+  "Buffers larger than this many bytes skip save-time re-indentation.
+Reindenting a huge buffer on every save freezes Emacs for too long."
   :type 'integer
   :group 'rivenEmacs)
 
-(defun riven/maybe-enable-aggressive-indent ()
-  "Enable `aggressive-indent-mode' unless the buffer is too large."
-  (when (< (buffer-size) riven/aggressive-indent-max-size)
-    (aggressive-indent-mode 1)))
+;; Emacs 31 built-ins replace aggressive-indent: yanked text is reindented
+;; where the mode can reindent reliably, and JSON/CSS buffers are reindented
+;; when saved.
+(customize-set-variable 'electric-indent-actions '(yank))
 
-(use-package aggressive-indent-mode
-  :vc (:url "https://github.com/Malabarba/aggressive-indent-mode")
-  ;; Enable inside the specific mode hooks only after the size check, instead
-  ;; of running on every `find-file' and disabling after the fact.
-  :hook ((json-ts-mode . riven/maybe-enable-aggressive-indent)
-         (css-ts-mode  . riven/maybe-enable-aggressive-indent))
-  :config
-  (add-to-list 'aggressive-indent-excluded-modes 'html-mode)
-  (add-to-list 'aggressive-indent-excluded-modes 'tsx-ts-mode)
-  (add-to-list 'aggressive-indent-excluded-modes 'typescript-ts-mode)
+(defun riven/format--indent-buffer ()
+  "Reindent the whole current buffer."
+  (indent-region (point-min) (point-max)))
 
-  ;; The variable aggressive-indent-dont-indent-if lets you customize when you don't want indentation to happen.
-  ;; For instance, if you think it's annoying that lines jump around in c++-mode because you haven't typed the ;
-  ;; yet, you could add the following clause:
-  (add-to-list
-   'aggressive-indent-dont-indent-if
-   '(and (derived-mode-p 'c++-mode 'c-mode 'csharp-mode 'c++-ts-mode 'c-ts-mode 'csharp-ts-mode)
-         (null (string-match "\\([;{}]\\|\\b\\(if\\|for\\|while\\)\\b\\)"
-                             (thing-at-point 'line))))))
+(defun riven/format-enable-save-indent ()
+  "Reindent JSON/CSS buffers on save, unless the buffer is too large."
+  (when (< (buffer-size) riven/autoformat-max-size)
+    (add-hook 'before-save-hook #'riven/format--indent-buffer nil t)))
+
+(dolist (hook '(json-ts-mode-hook css-ts-mode-hook))
+  (add-hook hook #'riven/format-enable-save-indent))
 
 
 (defun riven/apheleia-format-dwim ()

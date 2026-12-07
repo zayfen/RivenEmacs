@@ -38,14 +38,8 @@
   :bind ("M-[" . goto-last-change)
   :commands goto-last-change)
 
-
-(use-package dumb-jump
-  :vc (:url "https://github.com/jacktasia/dumb-jump")
-  :init
-  (add-hook 'xref-backend-functions #'dumb-jump-xref-activate -100)
-  :after xref
-  :custom
-  (dumb-jump-force-searcher 'rg)
-  (dumb-jump-disable-obsolete-warnings t))
+;; Cross-project jumps without a server go through `M-.'
+;; (`riven/xref-find-definitions-or-search'), which falls back to a project
+;; ripgrep search when xref has no definition.
 
 (provide 'init-jump)

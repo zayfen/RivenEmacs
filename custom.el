@@ -10,14 +10,14 @@
      "2b0531a540f4b51e524f551ed7374099f9d743b4de458ade0c52ba18ee6bfe46" default))
  '(flymake-inline-diagnostics t nil nil "Customized with use-package flymake")
  '(package-selected-packages
-   '(ace-window agent-shell aggressive-indent-mode ai-code apheleia cape cargo color-rg corfu crux dape dashboard deadgrep
-                devdocs diff-hl dirvish docker dockerfile-mode doom-modeline dumb-jump easysession eat ef-themes
+   '(agent-shell ai-code apheleia cape cargo corfu crux dape
+                devdocs diff-hl dirvish docker doom-modeline eat ef-themes
                 eglot-booster elfeed-goodies embark-consult emmet-mode envrc etaf-md exec-path-from-shell expand-region
-                fancy-compilation fanyi flymake-eslint flymake-quickdef general ghostel git-modes git-timemachine
-                goggles goto-last-change gpt-extensions grip-mode hydra iedit jinx kotlin-ts-mode ligature magit-todos
+                fancy-compilation fanyi flymake-eslint flymake-quickdef ghostel git-modes git-timemachine
+                goggles goto-last-change gpt-extensions grip-mode kotlin-ts-mode ligature magit-todos
                 marginalia mcp nerd-icons-corfu olivetti orderless org-appear org-modern org-ql org-transclusion pet plz
-                prescient pyvenv quickrun rainbow-delimiters reader smartparens spacious-padding sudo-edit super-save
-                swift-mode switch-window symbol-overlay treesit-auto treesit-fold undo-fu undo-fu-session vertico
+                pyvenv quickrun rainbow-delimiters reader spacious-padding
+                swift-mode switch-window undo-fu undo-fu-session vertico
                 visual-regexp vscode-icon vterm vue-ts-mode vundo web-mode yasnippet-snippets))
  '(package-vc-selected-packages
    '((ai-code :url "https://github.com/tninja/ai-code-interface.el" :branch "main")
@@ -33,12 +33,8 @@
      (agent-shell :url "https://github.com/xenodium/agent-shell" :branch "main")
      (shell-maker :url "https://github.com/xenodium/shell-maker" :branch "main")
      (acp :url "https://github.com/xenodium/acp.el" :branch "main")
-     (treesit-fold :url "https://github.com/emacs-tree-sitter/treesit-fold")
      (aggressive-indent-mode :url "https://github.com/Malabarba/aggressive-indent-mode")
      (goggles :url "https://github.com/minad/goggles" :branch "main")
-     (deadgrep :url "https://github.com/Wilfred/deadgrep" :branch "master")
-     (color-rg :url "https://github.com/manateelazycat/color-rg")
-     (dashboard :url "https://github.com/emacs-dashboard/emacs-dashboard")
      (pet :vc-backend Git :url "https://github.com/wyuenho/emacs-pet"))))
 (custom-set-faces
  ;; custom-set-faces was added by Custom.

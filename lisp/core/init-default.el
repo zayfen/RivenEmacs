@@ -169,9 +169,16 @@ that directory."
 (column-number-mode)
 ;; savehist is enabled by init-minibuffer.el (`use-package savehist').
 
+;; Highlight the current line in code and prose.  Emacs 31's
+;; `global-hl-line-buffers' limits the global mode to the buffers the former
+;; prog-mode/text-mode hooks used to target.
 (require 'hl-line)
-(add-hook 'prog-mode-hook #'hl-line-mode)
-(add-hook 'text-mode-hook #'hl-line-mode)
+(setq global-hl-line-buffers '(derived-mode . (prog-mode text-mode)))
+(global-hl-line-mode 1)
+
+;; Single-key repeats for commands that ship a `repeat-map', e.g. the smerge
+;; conflict commands (`C-c m n' followed by `p', `u', `l', ...).
+(repeat-mode 1)
 
 (add-hook 'prog-mode-hook #'display-line-numbers-mode)
 (add-hook 'conf-mode-hook #'display-line-numbers-mode)

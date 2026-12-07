@@ -2,27 +2,16 @@
 
 (require 'url)
 (require 'project)
-(require 'package-vc nil t)
 
 (declare-function consult-ripgrep "consult" (dir &optional initial))
 (declare-function consult-fd "consult" (&optional dir initial))
 (declare-function dirvish-copy-file-path "dirvish" (&optional arg))
-(declare-function projectile-project-root "projectile")
-(declare-function w32-shell-execute "w32fns.c" (operation document &optional parameters show-flag))
-
-(defvar package-vc-selected-packages)
 
 (defun get-project-root ()
   "Return current project root, or `default-directory` outside projects."
-  (cond
-   ((fboundp 'projectile-project-root)
-    (or (ignore-errors (projectile-project-root))
-        default-directory))
-   ((fboundp 'project-current)
-    (if-let* ((project (project-current nil)))
-        (project-root project)
-      default-directory))
-   (t default-directory)))
+  (if-let* ((project (project-current nil)))
+      (project-root project)
+    default-directory))
 
 ;; Ripgrep the current word from project root
 (defun consult-ripgrep-at-point ()
@@ -103,11 +92,7 @@ Any other error is re-signaled unchanged."
 (defun +open-in-system-explorer ()
   "Open the current directory in the system's file explorer."
   (interactive)
-  (cond
-   ((eq system-type 'windows-nt)
-    (w32-shell-execute "explorer" (replace-regexp-in-string "/" "\\" default-directory t t)))
-   ((eq system-type 'darwin) (shell-command "open ."))
-   ((eq system-type 'gnu/linux) (shell-command "xdg-open ."))))
+  (shell-command-do-open (list default-directory)))
 
 (defun +show-current-buffer-path ()
   "Show the absolute path of the current buffer in the minibuffer."
@@ -165,27 +150,6 @@ Opens the translation in a browser."
 
     ;; Open the URL in the default web browser
     (browse-url translate-url)))
-
-
-(defun riven/package-vc-upgrade-all ()
-  "Upgrade all VC packages recorded in `package-vc-selected-packages`."
-  (interactive)
-  (if (not (boundp 'package-vc-selected-packages))
-      (message "`package-vc-selected-packages` is not available in this Emacs.")
-    (let ((pkgs (mapcar #'car package-vc-selected-packages))
-          (ok 0)
-          (fail 0))
-      (if (null pkgs)
-          (message "No VC packages to upgrade.")
-        (dolist (pkg pkgs)
-          (condition-case err
-              (progn
-                (package-vc-upgrade pkg)
-                (setq ok (1+ ok)))
-            (error
-             (setq fail (1+ fail))
-             (message "Failed to upgrade %s: %s" pkg (error-message-string err)))))
-        (message "VC upgrade done: %d success, %d failed." ok fail)))))
 
 
 (provide 'init-helper)

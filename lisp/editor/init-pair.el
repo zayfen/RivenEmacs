@@ -1,29 +1,38 @@
-;;; -*- coding: utf-8; lexical-binding: t -*-
+;;; -*- coding: utf-8; lexical-binding: t; -*-
+;;; init-pair.el --- Delimiter pairing via the built-in Electric Pair mode
 
-(defun rivenEmacs-enable-smartparens-mode ()
-  "Enable `smartparens-mode' in the current buffer.
-Used as the hook function for programming/text modes so a missing
-package or autoload failure cannot break the mode hooks."
-  (smartparens-mode 1))
+;;; Commentary:
+;; `electric-pair-mode' inserts and skips matching delimiters in every
+;; buffer.  `electric-pair-open-newline-between-pairs' (on by default) gives
+;; `{ RET' the newline-and-indent behaviour smartparens used to provide, and
+;; tree-sitter modes do not pair `<', so the old per-mode opt-outs are
+;; unnecessary.  `C-c c w' rewraps the surrounding pair with
+;; `riven/rewrap-pair'.
 
-(use-package smartparens
-  :ensure smartparens  ;; install the package
-  :hook ((prog-mode text-mode markdown-mode) . rivenEmacs-enable-smartparens-mode)
-  :config
-  (defun create-newline-and-enter-sexp (&rest _ignored)
-    "Open a new brace or bracket expression, with relevant newlines and indent. "
-    (newline)
-    (indent-according-to-mode)
-    (forward-line -1)
-    (indent-according-to-mode))
-  (sp-local-pair 'prog-mode "{" nil :post-handlers '((create-newline-and-enter-sexp "RET")))
-  (sp-local-pair 'web-mode "{" nil :post-handlers '((create-newline-and-enter-sexp "RET")))
-  (sp-local-pair 'tsx-ts-mode "<" nil :actions nil)
-  (sp-local-pair 'js-ts-mode "<" nil :actions nil)
-  (sp-local-pair 'javascript-mode "<" nil :actions nil)
-  (sp-local-pair 'typescript-ts-mode "<" nil :actions nil)
-  (sp-local-pair 'typescript-mode "<" nil :actions nil)
+;;; Code:
 
-  (require 'smartparens-config))
+(require 'elec-pair)
+
+(electric-pair-mode 1)
+
+(defun riven/rewrap-pair (char)
+  "Replace the delimiter pair surrounding point with CHAR and its match.
+Paired punctuation closes with `matching-paren'; any other character
+(quotes, backquote) closes with itself.  Point is left just after the new
+opening delimiter."
+  (interactive "cRewrap surrounding pair with: ")
+  (let ((closer (or (matching-paren char) char)))
+    (up-list -1)                          ; move in front of the opener
+    (let ((beg (point)))
+      (forward-sexp 1)                    ; move past the closer
+      (let ((end (point)))
+        (goto-char (1- end))
+        (delete-char 1)
+        (insert closer)
+        (goto-char beg)
+        (delete-char 1)
+        (insert char)
+        (forward-char)))))
 
 (provide 'init-pair)
+;;; init-pair.el ends here

@@ -177,7 +177,7 @@ uses:
 
 1. **Core**: `init-use-package` → `init-config` → `init-default` → `init-helper`
 2. **UI/editing**: `init-theme` → `init-font` → `init-undo` → `init-autosave`
-   → `init-which-key` → `init-hydra` → `init-minibuffer` →
+   → `init-which-key` → `init-minibuffer` →
    `init-completion-ui` → `init-consult` → `init-vertico` (compatibility shim)
    → `init-crux` → `init-editor` → `init-dired` → `init-format` →
    `init-jump` → `init-editorconfig` → `init-checker` → `init-pair` →

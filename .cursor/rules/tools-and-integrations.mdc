@@ -15,8 +15,7 @@ alwaysApply: false
 ### 编辑增强
 - **Crux**: 编辑器命令集合，配置在 `init-crux.el`
 - **Which-key**: 按键提示，配置在 `init-which-key.el`
-- **General**: 按键绑定框架，配置在 `init-general.el`
-- **Hydra**: 按键组合，配置在 `init-hydra.el`
+- **Repeat-mode**: 内置按键重复（smerge 冲突处理等），配置在 `init-default.el`
 
 ### 文件管理
 - **Dired**: 目录编辑器增强，配置在 `init-dired.el`

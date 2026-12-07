@@ -23,7 +23,7 @@ prefix stays on `C-c D`.
 | `C-c f F` | find file from home |
 | `C-c f r` | recent file |
 | `C-c f d` | recent directory |
-| `C-c f s` | deadgrep |
+| `C-c f s` | search file contents (project-find-regexp) |
 | `C-c f g` | git grep |
 | `C-c f b` | ibuffer |
 | `C-c f p` | copy buffer path |
@@ -43,7 +43,7 @@ prefix stays on `C-c D`.
 | `C-c p b` | project buffers |
 | `C-c p s` | ripgrep in project |
 | `C-c p g` | git grep in project |
-| `C-c p r` | color-rg search/replace |
+| `C-c p r` | search/replace in project (project-query-replace-regexp) |
 | `C-c p c` | clean invalid buffers |
 | `C-c p z` | forget zombie project |
 | `C-c p d` | project dired |
@@ -59,7 +59,7 @@ prefix stays on `C-c D`.
 | `C-c s c` | avy char-2 |
 | `C-c s k` | keep lines |
 | `C-c s u` | focus lines |
-| `C-c s h` | symbol-overlay |
+| `C-c s h` | highlight symbol at point (hi-lock) |
 | `C-c s /` | ripgrep |
 
 ### `C-c g` — Git
@@ -82,10 +82,12 @@ prefix stays on `C-c D`.
 | `C-c g G` | generate commit message (gptel) |
 
 Merge/rebase conflicts: visiting a conflicted file automatically enables
-`smerge-mode`; `C-c m` opens the resolution hydra (`n`/`p` navigate, `u`/`l`/`b`
-keep side, `RET` current, `R` refine, `E` ediff, `A` resolve all). The Magit
-merge transient (`C-c g m`) already exposes `--ff-only`/`--no-ff`, strategy,
-edit-message, no-commit, preview and squash actions.
+`smerge-mode`; its commands live under `C-c m`, and `repeat-mode` repeats them
+without the prefix (`n`/`p` navigate, `u`/`l`/`b` keep side, `a` all, `RET`
+current, `R` refine). `E` (ediff), `k` (kill) and `A` (resolve all) are
+prefix-only. The Magit merge transient (`C-c g m`) already exposes
+`--ff-only`/`--no-ff`, strategy, edit-message, no-commit, preview and squash
+actions.
 
 ### `C-c c` — Code (LSP)
 
@@ -93,7 +95,7 @@ Owned exactly once, by the **global leader spec**
 (`lisp/keymaps/keybindings-spec-core.el`); there is no separate
 `eglot-mode-map` prefix any more. The keys are bound globally and dispatch to
 Eglot/xref commands; the Eglot-specific entries (rename, code actions, …)
-naturally require an Eglot-managed buffer, while the smartparens/quickrun keys
+naturally require an Eglot-managed buffer, while the pairing/quickrun keys
 work everywhere.
 
 Mouse hover: in Eglot-managed buffers, resting the pointer on a symbol shows its
@@ -235,10 +237,10 @@ the Git group (`C-c g G`).
 | `C-x b` | consult-buffer | global |
 | `C-.` | embark-act | global |
 | `C-S-i` | apheleia format | prog |
-| `M-$` / `C-M-$` | jinx correct / languages | global |
+| `M-$` / `C-M-$` | flyspell correct word / change dictionary | global |
 | `C-=` | expand-region | global |
-| `C-;` | iedit | global |
-| `M-i` | treesit-fold toggle | prog |
+| `C-;` | occur on the symbol at point (`e` edits the results) | global |
+| `M-i` | hideshow toggle (built-in; folds tree-sitter blocks on Emacs 31) | prog |
 | `M-_` | vundo | global |
 | `M-[` | goto-last-change | global |
 | `C-x o/1/2/3/0` | switch-window variants | global |
@@ -246,7 +248,8 @@ the Git group (`C-c g G`).
 | `C-c h` | diff-hl-show-hunk | global (visible in which-key) |
 | `C-c C-n` / `C-c C-p` | next / previous signature overload | Eglot-managed buffers (shadows major-mode `C-c C-n`/`C-c C-p`) |
 | `C-c ;` | embark-dwim | global (visible in which-key) |
-| `C-c m` | smerge resolution hydra (auto-enabled in conflicted files) | merge buffers |
+| `C-c m` | smerge resolution prefix + repeat-mode repeats (auto-enabled in conflicted files) | merge buffers |
+| `C-x x @` | edit current file as root (built-in TRAMP; `@` in Dired opens at point as root) | global |
 | `C-c C-e` | JSX tag ops (rename/jump/delete) | tsx-ts-mode |
 | `C-c l` | markdown insert/menu keymap (includes `p p` grip preview) | markdown-mode / markdown-ts-mode |
 | `C-c l p r` / `C-c l p s` | etaf-md rendered reading view in the current window (`q` returns to the source) / toggle the side-by-side live preview; `?` inside the view lists its keys (`n`/`p` headings, `M-t` theme, `[`/`]` width) | markdown-mode / markdown-ts-mode |

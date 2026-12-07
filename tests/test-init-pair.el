@@ -1,7 +1,12 @@
 ;;; test-init-pair.el --- Tests for init-pair -*- lexical-binding: t; -*-
 
+;;; Commentary:
+;; Pairing is the built-in `electric-pair-mode'; keep the mode, the
+;; `{ RET' newline behaviour and `riven/rewrap-pair' covered.
+
+;;; Code:
+
 (require 'ert)
-(require 'seq)
 
 (defconst rivenEmacs-pair-test-root
   (file-name-directory
@@ -9,39 +14,35 @@
     (file-name-directory (or load-file-name buffer-file-name))))
   "Root directory of the RivenEmacs repository.")
 
-(defun rivenEmacs-pair-test-read-forms (file)
-  "Read all top-level Lisp forms from FILE."
+(require 'init-pair)
+
+(ert-deftest rivenEmacs-pair-test-electric-pair-mode-is-on ()
+  "Delimiters pair through the built-in Electric Pair mode."
+  (should (bound-and-true-p electric-pair-mode))
+  ;; `{ RET' keeps opening a newline between the pair.
+  (should electric-pair-open-newline-between-pairs))
+
+(ert-deftest rivenEmacs-pair-test-rewrap-replaces-the-surrounding-pair ()
+  "`riven/rewrap-pair' rewrites the delimiters around point."
   (with-temp-buffer
-    (insert-file-contents file)
-    (let (forms)
-      (condition-case nil
-          (while t
-            (push (read (current-buffer)) forms))
-        (end-of-file (nreverse forms))))))
-
-(defun rivenEmacs-pair-test-forms ()
-  "Return top-level forms from init-pair."
-  (rivenEmacs-pair-test-read-forms
-   (expand-file-name "lisp/editor/init-pair.el" rivenEmacs-pair-test-root)))
-
-(defun rivenEmacs-pair-test-use-package-form (name)
-  "Return the `use-package' form for package NAME in init-pair."
-  (seq-find (lambda (form)
-              (and (consp form)
-                   (eq (car form) 'use-package)
-                   (eq (cadr form) name)))
-            (rivenEmacs-pair-test-forms)))
-
-(ert-deftest rivenEmacs-pair-test-smartparens-hook-uses-safe-wrapper ()
-  (let ((forms (rivenEmacs-pair-test-forms))
-        (smartparens-form (rivenEmacs-pair-test-use-package-form 'smartparens)))
-    (should (seq-some (lambda (form)
-                        (and (consp form)
-                             (eq (car form) 'defun)
-                             (eq (cadr form) 'rivenEmacs-enable-smartparens-mode)))
-                      forms))
-    (should smartparens-form)
-    (should (equal (plist-get (cddr smartparens-form) :hook)
-                   '((prog-mode text-mode markdown-mode) . rivenEmacs-enable-smartparens-mode)))))
+    (emacs-lisp-mode)
+    (insert "(alpha beta)")
+    (goto-char (+ (point-min) 7))          ; inside the list
+    (riven/rewrap-pair ?\[)
+    (should (equal (buffer-string) "[alpha beta]"))
+    (goto-char (+ (point-min) 3))
+    (riven/rewrap-pair ?\()
+    (should (equal (buffer-string) "(alpha beta)")))
+  (with-temp-buffer
+    ;; Braces are delimiters here; in `emacs-lisp-mode' `{` is punctuation
+    ;; and `matching-paren' would close it with itself.
+    (css-mode)
+    (insert "{alpha beta}")
+    (goto-char (+ (point-min) 4))
+    (riven/rewrap-pair ?\()
+    (should (equal (buffer-string) "(alpha beta)"))
+    (goto-char (+ (point-min) 6))
+    (riven/rewrap-pair ?\{)
+    (should (equal (buffer-string) "{alpha beta}"))))
 
 ;;; test-init-pair.el ends here

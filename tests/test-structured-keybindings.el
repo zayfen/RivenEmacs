@@ -21,7 +21,7 @@
                    ("C-c f F" . +consult-fd-in-home)
                    ("C-c f r" . consult-recent-file)
                    ("C-c f d" . crux-recentf-find-directory)
-                   ("C-c f s" . deadgrep)
+                   ("C-c f s" . project-find-regexp)
                    ("C-c f g" . consult-git-grep)
                    ("C-c f b" . ibuffer-list-buffers)
                    ("C-c f p" . riven/keybindings-copy-current-file-path)
@@ -39,6 +39,7 @@
   (dolist (entry '(("C-c p p" . project-switch-project)
                    ("C-c p f" . project-find-file)
                    ("C-c p s" . consult-ripgrep-ex)
+                   ("C-c p r" . project-query-replace-regexp)
                    ("C-c p d" . riven/keybindings-project-dired)
                    ("C-c s l" . consult-line)
                    ("C-c s i" . consult-imenu)
@@ -68,7 +69,7 @@
                    ("C-c c D" . riven/eglot-find-declaration-dispatch)
                    ("C-c c a" . eglot-code-actions)
                    ("C-c c h" . riven/eldoc-doc-buffer-focus)
-                   ("C-c c s" . sp-splice-sexp)
+                   ("C-c c s" . delete-pair)
                    ("C-c c q" . quickrun)
                    ("C-c e l" . riven/flymake-show-buffer-diagnostics-focus)
                    ("C-c e n" . flymake-goto-next-error)
@@ -122,7 +123,7 @@
                    ("C-c ^" . ignore)
                    ("C-c =" . ignore)
                    ("C-c d" . ignore)
-                   ("C-c e u" . sp-splice-sexp)))
+                   ("C-c e u" . ignore)))
     (keymap-global-set (car entry) (cdr entry)))
   (riven/test-apply-structured-keybindings)
   (dolist (entry '(("C-c b l" . ibuffer-list-buffers)
@@ -133,7 +134,7 @@
                    ("C-c ^" . ignore)
                    ("C-c =" . ignore)
                    ("C-c d" . ignore)
-                   ("C-c e u" . sp-splice-sexp)))
+                   ("C-c e u" . ignore)))
     (should-not (eq (key-binding (kbd (car entry))) (cdr entry)))))
 
 (ert-deftest riven/structured-keybindings-yas-prefix-uses-yas-label ()
@@ -171,7 +172,7 @@
                      riven/keybindings-rename-current-file-or-buffer
                      riven/keybindings-delete-current-file-or-buffer
                      riven/keybindings-project-dired
-                     riven/keybindings-symbol-overlay-dispatch))
+                     riven/rewrap-pair))
     (should (fboundp command))
     (should (commandp command))))
 

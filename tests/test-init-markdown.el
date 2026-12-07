@@ -56,7 +56,7 @@
   (let ((config (riven/test-init-markdown-file "lisp/editor/init-markdown.el")))
     (should (string-match-p "(use-package markdown-ts-appear" config))
     (should (string-match-p "markdown-ts-appear-mode" config))
-    (should (string-match-p "riven/markdown-maybe-ts-mode" config))
+    (should (string-match-p "markdown-ts-mode-maybe" config))
     (should (string-match-p "riven/markdown-install-ts-keys" config))))
 
 (ert-deftest riven/markdown-grammars-are-configured ()
@@ -219,6 +219,12 @@ form is enormous, so only symbols, numbers and short strings are printed."
      (error (message "RESULT: FAILED %s" (riven/test-init-markdown-error-text err))
             (kill-emacs 1))))
 
+(defun riven/test-init-markdown-grammars-ready-p ()
+  "Return non-nil when both Markdown tree-sitter grammars are available."
+  (and (fboundp 'treesit-language-available-p)
+       (treesit-language-available-p 'markdown)
+       (treesit-language-available-p 'markdown-inline)))
+
 (defun riven/test-init-markdown-show-sample (sample)
   "Visit SAMPLE, show it in the selected window and return its buffer.
 Keys sent with `execute-kbd-macro' go to the selected window's buffer."
@@ -235,7 +241,12 @@ Keys sent with `execute-kbd-macro' go to the selected window's buffer."
                                     (featurep 'etaf-md))
     (riven/test-init-markdown-child-setup)
     (dolist (mode (delq nil (list #'markdown-mode
-                                  (and (riven/markdown-ts-ready-p) #'markdown-ts-mode))))
+                                  ;; The built-in markdown-ts-mode ships no
+                                  ;; autoload cookies, so load the library
+                                  ;; before using the mode function.
+                                  (and (riven/test-init-markdown-grammars-ready-p)
+                                       (require 'markdown-ts-mode nil t)
+                                       #'markdown-ts-mode))))
       (with-temp-buffer
         (funcall mode)
         (dolist (binding '(("C-c l p r" . etaf-md-open)
@@ -249,6 +260,10 @@ Keys sent with `execute-kbd-macro' go to the selected window's buffer."
       (let* ((source (current-buffer))
              (windows (length (window-list)))
              (reading-view nil))
+        (when (riven/test-init-markdown-grammars-ready-p)
+          (riven/test-init-markdown-check ".md opens in the built-in markdown-ts-mode"
+                                          (derived-mode-p 'markdown-ts-mode)
+                                          major-mode))
         (execute-kbd-macro (kbd "C-c l p r"))
         (setq reading-view (current-buffer))
         (riven/test-init-markdown-check

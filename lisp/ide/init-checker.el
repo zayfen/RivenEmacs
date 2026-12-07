@@ -2,85 +2,14 @@
 
 ;;; config checker
 
+;; The current line's diagnostic is echoed by ElDoc: flymake adds
+;; `flymake-eldoc-function' to `eldoc-documentation-functions' when the mode
+;; starts, and `eldoc-idle-delay' is set in init-eglot.el.
 (use-package flymake
   :ensure nil ; 内置包
   :commands flymake-mode
   :hook (prog-mode . flymake-mode)
   :config
-  (defvar-local riven/flymake-last-echo-line nil
-    "Last line number used for Flymake minibuffer echo.")
-
-  (defvar-local riven/flymake-last-echo-text nil
-    "Last Flymake diagnostic text shown in minibuffer.")
-
-  (defvar-local riven/flymake--echo-timer nil
-    "Idle timer used to debounce Flymake minibuffer echo in this buffer.")
-
-  (defcustom riven/flymake-echo-idle-delay 0.1
-    "Idle seconds before echoing the current line's Flymake diagnostic.
-Avoids running `flymake-diagnostics' on every keystroke."
-    :type 'number
-    :group 'rivenEmacs)
-
-  (defun riven/flymake-current-line-message ()
-    "Return summarized Flymake diagnostics for current line, or nil."
-    (let* ((diags (flymake-diagnostics (line-beginning-position) (line-end-position)))
-           (texts (delete-dups
-                   (delq nil (mapcar #'flymake-diagnostic-text diags)))))
-      (when texts
-        (if (= (length texts) 1)
-            (car texts)
-          (format "%s (+%d more)" (car texts) (1- (length texts)))))))
-
-  (defun riven/flymake-echo-current-line ()
-    "Display current line Flymake diagnostic in minibuffer.
-Cheap short-circuit on the line number avoids the expensive
-`flymake-diagnostics' call when point hasn't left the last echoed line."
-    (when (and flymake-mode
-               (not (active-minibuffer-window))
-               (not (derived-mode-p 'flymake-diagnostics-buffer-mode
-                                    'flymake-project-diagnostics-mode)))
-      (let ((line (line-number-at-pos)))
-        ;; Cheap check first: same line → nothing changed, skip the heavy call.
-        (unless (equal line riven/flymake-last-echo-line)
-          (let* ((text (riven/flymake-current-line-message))
-                 (had-text riven/flymake-last-echo-text))
-            (setq riven/flymake-last-echo-line line
-                  riven/flymake-last-echo-text text)
-            (unless (equal text had-text)
-              (let ((message-log-max nil))
-                (cond
-                 (text (message "%s" text))
-                 (had-text (message nil))))))))))
-
-  (defun riven/flymake--echo-schedule ()
-    "Schedule a debounced Flymake echo on the current buffer."
-    (when (and flymake-mode (buffer-live-p (current-buffer)))
-      (when riven/flymake--echo-timer
-        (cancel-timer riven/flymake--echo-timer))
-      (setq riven/flymake--echo-timer
-            (run-with-idle-timer riven/flymake-echo-idle-delay nil
-                                 #'riven/flymake-echo-current-line))))
-
-  (defun riven/flymake-toggle-echo-hook ()
-    "Toggle minibuffer diagnostic echo hook with `flymake-mode'.
-Uses a debounced idle timer instead of running on every `post-command-hook',
-so `flymake-diagnostics' is only consulted when the user pauses."
-    (if flymake-mode
-        (add-hook 'post-command-hook #'riven/flymake--echo-schedule nil t)
-      (when riven/flymake--echo-timer
-        (cancel-timer riven/flymake--echo-timer)
-        (setq riven/flymake--echo-timer nil))
-      (remove-hook 'post-command-hook #'riven/flymake--echo-schedule t)
-      (kill-local-variable 'riven/flymake-last-echo-line)
-      (kill-local-variable 'riven/flymake-last-echo-text)))
-
-  (add-hook 'flymake-mode-hook #'riven/flymake-toggle-echo-hook)
-  (add-hook 'kill-buffer-hook
-            (lambda ()
-              (when riven/flymake--echo-timer
-                (cancel-timer riven/flymake--echo-timer))))
-
   ;; 键绑定重新映射
   (define-key flymake-mode-map [remap next-error] #'flymake-goto-next-error)
   (define-key flymake-mode-map [remap previous-error] #'flymake-goto-prev-error)

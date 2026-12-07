@@ -58,9 +58,7 @@ ghostel-force-redraw`) after changing the font.
 | `rivenEmacs-eglot-disable-file-watch` | `init-eglot.el` | `t` | Disable dynamic LSP file-watching globally; set nil to restore it. |
 | `rivenEmacs-eglot-inlay-hint-modes` | `init-eglot.el` | `nil` | Modes where Eglot inlay hints are auto-enabled (opt-in). |
 | `rivenEmacs-eglot-workspace-configuration` | `init-eglot.el` | plist | Default workspace settings (Pyright basic typing, Pylsp fuzzy completion, TS relative imports); override per project with dir-locals. |
-| `riven/flymake-echo-idle-delay` | `init-checker.el` | number | Delay before echoing current-line diagnostic. |
-| `riven/treesit-auto-create-modes` | `init-treesit.el` | — | Modes where tree-sitter parsers are created eagerly. |
-| `riven/aggressive-indent-max-size` | `init-format.el` | — | Skip aggressive-indent above this buffer size. |
+| `riven/autoformat-max-size` | `init-format.el` | — | Skip save-time re-indentation above this buffer size. |
 
 ---
 

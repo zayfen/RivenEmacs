@@ -79,9 +79,5 @@
   :config
   (marginalia-mode))
 
-(use-package prescient
-  :demand t
-  :config (prescient-persist-mode))
-
 (provide 'init-minibuffer)
 ;;; init-minibuffer.el ends here

@@ -43,31 +43,17 @@
   (markdown-mode . abbrev-mode))
 
 ;; markdown-ts-appear renders Markdown in place with the built-in
-;; `markdown-ts-mode'.  The third-party `markdown-mode' above remains the
-;; fallback when the Markdown tree-sitter grammars are unavailable, and it
-;; still supplies the insert/navigation commands used by the `C-c l' map.
+;; `markdown-ts-mode', which is where `markdown-ts-mode-maybe' sends `.md`
+;; files (it also offers to install the Markdown grammars, because
+;; `treesit-enabled-modes' is t).  The third-party `markdown-mode` remains the
+;; editing command set behind the `C-c l' map.
 
-(defun riven/markdown-ts-ready-p ()
-  "Return non-nil when `markdown-ts-mode' and its grammars are available."
-  (and (require 'markdown-ts-mode nil t)
-       (fboundp 'treesit-language-available-p)
-       (treesit-language-available-p 'markdown)
-       (treesit-language-available-p 'markdown-inline)))
+;; The built-in library carries no autoload cookies, so wire the entry point by
+;; hand; it is only loaded on the first Markdown file.
+(autoload #'markdown-ts-mode-maybe "markdown-ts-mode" nil t)
 
-(defun riven/markdown-maybe-ts-mode ()
-  "Open Markdown in `markdown-ts-mode' when its grammars are installed.
-Falls back to `markdown-mode' so a fresh checkout remains usable before
-the markdown grammars are installed.  Install them with
-`M-x install-essential-treesit-grammars' or
-`M-x install-treesit-language-grammars'."
-  (interactive)
-  (if (riven/markdown-ts-ready-p)
-      (markdown-ts-mode)
-    (message "Markdown tree-sitter grammars missing; using markdown-mode. Run M-x install-treesit-language-grammars")
-    (markdown-mode)))
-
-(add-to-list 'auto-mode-alist '("\\.md\\'" . riven/markdown-maybe-ts-mode))
-(add-to-list 'auto-mode-alist '("\\.markdown\\'" . riven/markdown-maybe-ts-mode))
+(dolist (pattern '("\\.md\\'" "\\.markdown\\'"))
+  (add-to-list 'auto-mode-alist (cons pattern #'markdown-ts-mode-maybe)))
 
 (use-package markdown-ts-appear
   :vc (:url "https://github.com/Thysrael/markdown-ts-appear" :rev :newest)

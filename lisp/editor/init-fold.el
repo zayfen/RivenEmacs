@@ -2,21 +2,13 @@
 ;;; init-fold.el --- Config for code fold -*- lexical-binding: t; -*-
 ;;; Code: fold feature
 
-(use-package treesit-fold
-  :vc (:url "https://github.com/emacs-tree-sitter/treesit-fold")
-  :commands (treesit-fold-toggle)
-  :bind ("M-i" . treesit-fold-toggle)
-  :config
-  (defun my-enable-hs-if-treesit-unavailable ()
-    (unless (car (treesit-parser-list))
-      (hs-minor-mode)
-      (define-key hs-minor-mode-map (kbd "M-i") 'hs-toggle-hiding)))
-  (add-hook 'prog-mode-hook #'my-enable-hs-if-treesit-unavailable))
+;; Hideshow is the only folding engine: Emacs 31 folds tree-sitter buffers
+;; through their `list' thing and falls back to regexp-based block detection in
+;; the remaining programming modes.
+(require 'hideshow)
 
-
-
-;; (use-package treesit-fold-indicators
-;;   :vc (:url "https://github.com/emacs-tree-sitter/ts-fold")")
+(add-hook 'prog-mode-hook #'hs-minor-mode)
+(keymap-global-set "M-i" #'hs-toggle-hiding)
 
 (use-package hideif
   :init
@@ -27,3 +19,4 @@
   (hide-ifdef-initially t))
 
 (provide 'init-fold)
+;;; init-fold.el ends here

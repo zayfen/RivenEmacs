@@ -48,7 +48,7 @@ RivenEmacs
 ├── init.el                    # 唯一装配入口：设置 load-path、分层加载模块
 ├── lisp/
 │   ├── core/                  # 全局配置、默认值、helper、use-package
-│   ├── ui/                    # 主题、字体、which-key、hydra
+│   ├── ui/                    # 主题、字体、which-key
 │   ├── completion/            # Vertico、Consult、Orderless、Corfu、Cape、Embark
 │   ├── editor/                # 编辑体验、格式化、成对符号、折叠、Markdown
 │   ├── files/                 # Dired 与文件操作
@@ -122,7 +122,7 @@ M-x riven/gptel-mcp-verify
 ### 编辑与生产力
 
 - `apheleia` 负责格式化，`C-S-i` 可对 region 或整个 buffer 格式化。
-- `jinx` 提供拼写检查，`M-$` 修正拼写，`C-M-$` 设置语言。
+- 拼写检查使用内置 `flyspell`（需 `hunspell` 或 `aspell`），`M-$` 修正拼写，`C-M-$` 切换词典。
 - `yasnippet` 统一代码片段能力，并兼容 snippet 字段跳转。
 - `desktop.el` 保存 buffer、point、窗口状态和历史，启动后按需懒恢复；会话文件固定存放在 `~/.cache/emacs/`，不会在退出时询问目录。
 - Dired、Quickrun、Terminal、Docker、Feed、Lookup、Reader 等工具按模块维护；Ghostel 终端自动使用终端等宽 CJK 字体（Sarasa Term SC Nerd），避免中文被缩小。
@@ -168,7 +168,7 @@ bash scripts/riven-deps.sh install --all
 # 只安装 AI + MCP 栈
 bash scripts/riven-deps.sh install --ai --mcp
 
-# 安装 jinx 所需拼写检查运行时
+# 安装 flyspell 所需拼写检查运行时
 bash scripts/riven-deps.sh install --spell
 ```
 
@@ -195,7 +195,7 @@ bash scripts/riven-deps.sh fix --profile ~/.zshrc
 - `ai`：`cursor-agent-acp`、`codex`、`codex-acp`、`claude-agent-acp`、`claude`、`opencode`
 - `mcp`：filesystem、memory、sequential-thinking、everything、playwright、browser-use、brave、tavily MCP 工具
 - `markdown`：`go-grip`
-- `spell`：`enchant` + `hunspell`，供 `jinx` 使用
+- `spell`：`hunspell`（及可选 `aspell`），供内置 `flyspell` 使用
 - `extra`：Docker 和额外开发工具
 
 ## 环境变量

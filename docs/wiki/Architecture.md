@@ -64,7 +64,7 @@ Runs before any package is loaded. Handles:
 | Loader | Loads |
 |--------|-------|
 | `riven/load-core-modules` | use-package, config, default, helper |
-| `riven/load-ui-modules` | theme, font, undo, autosave, which-key, hydra, minibuffer, completion-ui, consult, vertico, crux, editor, dired, format, jump, editorconfig, checker, pair, fold, markdown, treesit |
+| `riven/load-ui-modules` | theme, font, undo, autosave, which-key, minibuffer, completion-ui, consult, vertico, crux, editor, dired, format, jump, editorconfig, checker, pair, fold, markdown, treesit |
 | `riven/load-writing-modules` | `ews` (immediate) + `init-org` (lazy via `org-mode-hook`) |
 | `riven/load-session-modules` | `init-session` |
 | `riven/load-tooling-modules` | `init-terminal` |

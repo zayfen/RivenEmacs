@@ -6,7 +6,7 @@
       ("F" +consult-fd-in-home "Find file from home")
       ("r" consult-recent-file "Recent file")
       ("d" crux-recentf-find-directory "Recent directory")
-      ("s" deadgrep "Search file contents")
+      ("s" project-find-regexp "Search file contents")
       ("g" consult-git-grep "Git grep file contents")
       ("b" ibuffer-list-buffers "List buffers")
       ("p" riven/keybindings-copy-current-file-path "Copy current file path")
@@ -23,7 +23,7 @@
       ("b" consult-project-buffer "Project buffers")
       ("s" consult-ripgrep-ex "Search project text")
       ("g" consult-git-grep "Git grep project")
-      ("r" color-rg-search-symbol-in-project "Search/replace in project")
+      ("r" project-query-replace-regexp "Search/replace in project")
       ("c" +remove-invalidate-buffers "Clean invalid buffers")
       ("z" project-forget-zombie-projects "Forget zombie projects")
       ("d" riven/keybindings-project-dired "Project Dired")))
@@ -37,7 +37,7 @@
       ("c" avy-goto-char-2 "Goto char")
       ("k" consult-keep-lines "Keep matching lines")
       ("u" consult-focus-lines "Focus matching lines")
-      ("h" riven/keybindings-symbol-overlay-dispatch "Highlight/search symbol")
+      ("h" highlight-symbol-at-point "Highlight symbol")
       ("/" consult-ripgrep "Ripgrep")))
 
     ("g" "Git"
@@ -68,9 +68,9 @@
       ("f" riven/eglot-format-dispatch "Format buffer")
       ("R" eglot-rename "Rename symbol")
       ("h" riven/eldoc-doc-buffer-focus "Show documentation")
-      ("k" sp-kill-whole-line "Kill smart line")
-      ("s" sp-splice-sexp "Splice sexp")
-      ("w" sp-rewrap-sexp "Rewrap sexp")
+      ("k" kill-whole-line "Kill line")
+      ("s" delete-pair "Splice sexp")
+      ("w" riven/rewrap-pair "Rewrap sexp")
       ("q" quickrun "Quickrun")))
 
     ("e" "Error"

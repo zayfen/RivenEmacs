@@ -6,14 +6,18 @@
   :vc (:url "https://github.com/magnars/expand-region.el")
   :bind ("C-=" . er/expand-region))
 
-(use-package iedit
-  :vc (:url "https://github.com/victorhge/iedit")
-  :commands (iedit-mode iedit-next-occurrence iedit-prev-occurrence)
-  :bind
-  (("C-;" . iedit-mode)
-   :map iedit-mode-occurrence-keymap
-        (("M-n" . iedit-next-occurrence)
-         ("M-p" . iedit-prev-occurrence))))
+;; Symbol-at-point occurrences go through the built-in occur: `e' in the
+;; *Occur* buffer makes the results editable and writes them back.
+(defun riven/occur-symbol ()
+  "List the occurrences of the symbol at point in an *Occur* buffer.
+With no symbol at point, fall back to a plain `occur' prompt."
+  (interactive)
+  (let ((symbol (thing-at-point 'symbol)))
+    (if symbol
+        (occur (concat "\\<" (regexp-quote symbol) "\\>"))
+      (call-interactively #'occur))))
+
+(global-set-key (kbd "C-;") #'riven/occur-symbol)
 
 (use-package avy
   :vc (:url "https://github.com/abo-abo/avy")
@@ -25,45 +29,21 @@
   :ensure t
   :commands (link-hint-open-link))
 
-(use-package sudo-edit
-  :commands (sudo-edit sudo-edit-find-file))
-
 (use-package visual-regexp
   :commands (vr/replace))
 
+;; Editing a file as root uses the built-in TRAMP commands instead of a
+;; package: `C-x x @' revisits the current file as root and `@' in Dired
+;; opens the file at point as root.
 
-(use-package color-rg
-  :no-require
-  :vc (:url "https://github.com/manateelazycat/color-rg")
-  :init
-  (add-to-list 'load-path (concat repo-dir "color-rg"))
-  :commands (color-rg-search-input-in-project color-rg-search-symbol-in-project color-rg-search-input-in-current-file color-rg-search-symbol-in-current-file))
+;; Project-wide search and search/replace use the built-in
+;; `project-find-regexp' / `project-query-replace-regexp'; their *xref*
+;; buffer becomes editable with `e' on Emacs 31.
 
-(use-package deadgrep
-  :vc (:url "https://github.com/Wilfred/deadgrep" :branch "master")
-  :commands (deadgrep))
-
-
-(use-package symbol-overlay
-  :ensure t
-  :init
-  (setq symbol-overlay-map (make-sparse-keymap))
-  (setq re/symbol-overlay-keymap (make-sparse-keymap))
-  (define-key re/symbol-overlay-keymap (kbd ".") 'symbol-overlay-put)
-  (define-key re/symbol-overlay-keymap (kbd "n") 'symbol-overlay-jump-next)
-  (define-key re/symbol-overlay-keymap (kbd "p") 'symbol-overlay-jump-prev)
-  (define-key re/symbol-overlay-keymap (kbd "w") 'symbol-overlay-save-symbol)
-  (define-key re/symbol-overlay-keymap (kbd "t") 'symbol-overlay-toggle-in-scope)
-  (define-key re/symbol-overlay-keymap (kbd "e") 'symbol-overlay-echo-mark)
-  (define-key re/symbol-overlay-keymap (kbd "d") 'symbol-overlay-jump-to-definition)
-  (define-key re/symbol-overlay-keymap (kbd "s") 'symbol-overlay-isearch-literally)
-  (define-key re/symbol-overlay-keymap (kbd "q") 'symbol-overlay-query-replace)
-  (define-key re/symbol-overlay-keymap (kbd "r") 'symbol-overlay-rename)
-  (global-set-key (kbd "M-s o") re/symbol-overlay-keymap)
-  (global-set-key (kbd "M-n") 'symbol-overlay-jump-next)
-  (global-set-key (kbd "M-p") 'symbol-overlay-jump-prev)
-  :hook ((prog-mode text-mode) . symbol-overlay-mode))
-
+;; Symbol highlighting uses the built-in hi-lock instead of a package:
+;; `M-s h .' highlights the symbol at point, `M-s h u' unhighlights it,
+;; `M-s h r' writes a face-prompting regexp, and `M-s .' searches the symbol
+;; at point incrementally.
 
 (use-package hl-todo
   :vc (:url "https://github.com/tarsius/hl-todo")
@@ -80,22 +60,26 @@
   :config
   (setq-default goggles-pulse t))
 
-(defun riven/jinx-available-p ()
-  "Return non-nil when the Enchant backend is available for jinx."
-  (or (executable-find "enchant-2")
-      (executable-find "enchant-lsmod-2")
-      (executable-find "enchant")))
+;; Spell checking uses the built-in Flyspell (jinx needed enchant instead);
+;; it activates as soon as hunspell or aspell is on PATH.
+(defun riven/spell-checker-available-p ()
+  "Return non-nil when an ispell backend binary is available."
+  (or (executable-find "hunspell")
+      (executable-find "aspell")
+      (executable-find "ispell")))
 
-(unless (riven/jinx-available-p)
-  (message "jinx disabled: install enchant + hunspell to enable spell checking."))
+(unless (riven/spell-checker-available-p)
+  (message "flyspell idle: install hunspell or aspell to enable spell checking."))
 
-(use-package jinx
-  :if (riven/jinx-available-p)
-  :hook ((text-mode . jinx-mode)
-         (prog-mode . jinx-mode))
-  :bind (("M-$" . jinx-correct)
-         ("C-M-$" . jinx-languages))
+(use-package flyspell
+  :ensure nil
+  :if (riven/spell-checker-available-p)
+  :hook ((text-mode . flyspell-mode)
+         (prog-mode . flyspell-prog-mode))
+  :bind (("M-$" . flyspell-correct-word-before-point)
+         ("C-M-$" . ispell-change-dictionary))
   :custom
-  (jinx-languages "en_US"))
+  (flyspell-issue-message-flag nil)
+  (ispell-dictionary "en_US"))
 
 (provide 'init-editor)

@@ -1,9 +1,7 @@
 ;; -*- coding: utf-8; lexical-binding: t -*-
 ;;; init-dockerfile.el --- Dockerfile configuration
 
-
-
-(use-package dockerfile-mode)
+;; Dockerfiles are edited with the built-in `dockerfile-ts-mode'.
 
 (use-package docker)
 

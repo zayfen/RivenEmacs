@@ -9,7 +9,6 @@
 (require 'subr-x)
 
 (declare-function consult-ripgrep-ex "init-helper")
-(declare-function symbol-overlay-put "symbol-overlay")
 
 (defun riven/keybindings-current-file ()
   "Return the current buffer file name, or nil for non-file buffers."
@@ -72,17 +71,6 @@ system trash instead of being removed irretrievably."
   "Open Dired at the current project root or `default-directory'."
   (interactive)
   (dired (riven/keybindings-project-root)))
-
-(defun riven/keybindings-symbol-overlay-dispatch ()
-  "Run `symbol-overlay-put' when available, otherwise search symbol at point."
-  (interactive)
-  (cond
-   ((fboundp 'symbol-overlay-put)
-    (call-interactively #'symbol-overlay-put))
-   ((fboundp 'consult-ripgrep-ex)
-    (call-interactively #'consult-ripgrep-ex))
-   (t
-    (user-error "No symbol highlight/search command is available"))))
 
 (provide 'keybindings-commands)
 ;;; keybindings-commands.el ends here

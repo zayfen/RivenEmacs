@@ -70,8 +70,8 @@ alwaysApply: false
 
 ## 按键绑定管理
 
-1. **使用 General**: 在 `init-general.el` 中配置按键绑定框架
-2. **统一管理**: 主要按键绑定在 `init-keybindings.el` 中统一管理
+1. **声明式 spec**: 主要按键绑定在 `lisp/keymaps/` 的 spec 文件中声明，由 `keybindings-engine.el` 统一应用
+2. **统一管理**: 入口在 `init-keybindings.el`（`C-c` leader）
 3. **模块绑定**: 模块特定的按键绑定在对应模块文件中配置
 
 ## 错误处理
