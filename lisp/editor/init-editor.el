@@ -8,6 +8,18 @@
 
 ;; Symbol-at-point occurrences go through the built-in occur: `e' in the
 ;; *Occur* buffer makes the results editable and writes them back.
+(defun riven/select-window-with-mode (mode)
+  "Select the first window whose buffer's major mode derives from MODE.
+Return the selected window, or nil when no window shows such a buffer.
+Moves focus into popup lists (*Occur*, *Buffer List*, ...); their `q'
+\(`quit-window') then returns to the original buffer and position."
+  (when-let* ((window (get-window-with-predicate
+                       (lambda (w)
+                         (provided-mode-derived-p
+                          (buffer-local-value 'major-mode (window-buffer w))
+                          mode)))))
+    (select-window window)))
+
 (defun riven/occur-symbol ()
   "List the occurrences of the symbol at point in an *Occur* buffer.
 With no symbol at point, fall back to a plain `occur' prompt.  Select
@@ -18,14 +30,19 @@ window and returns to this buffer at its current position."
     (if symbol
         (occur (concat "\\<" (regexp-quote symbol) "\\>"))
       (call-interactively #'occur)))
-  (when-let* ((window (get-window-with-predicate
-                      (lambda (w)
-                        (provided-mode-derived-p
-                         (buffer-local-value 'major-mode (window-buffer w))
-                         'occur-mode)))))
-    (select-window window)))
+  (riven/select-window-with-mode 'occur-mode))
 
 (global-set-key (kbd "C-;") #'riven/occur-symbol)
+
+(defun riven/list-buffers ()
+  "List buffers and select the *Buffer List* window.
+`q' in the list runs `quit-window' and returns to the original
+buffer and position."
+  (interactive)
+  (call-interactively #'list-buffers)
+  (riven/select-window-with-mode 'Buffer-menu-mode))
+
+(global-set-key (kbd "C-x C-b") #'riven/list-buffers)
 
 ;; Jumping between the occurrences of the symbol at point (symbol-overlay
 ;; used to own these keys) is a plain word search over the current buffer.

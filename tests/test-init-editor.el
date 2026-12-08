@@ -114,4 +114,31 @@ Flyspell errors in every buffer it turns on in."
       (when (buffer-live-p previous)
         (switch-to-buffer previous)))))
 
+(ert-deftest riven/editor-test-list-buffers-focus-and-return ()
+  "`C-x C-b' selects the *Buffer List* window; `q' returns to the source."
+  (let ((previous (window-buffer))
+        (source (generate-new-buffer " *riven-buffer-list-source*")))
+    (unwind-protect
+        (progn
+          (switch-to-buffer source)
+          (insert "alpha beta\n")
+          (goto-char (point-min))
+          (riven/list-buffers)
+          (should (provided-mode-derived-p major-mode 'Buffer-menu-mode))
+          ;; `q' in the *Buffer List* window runs `quit-window', which goes
+          ;; back to the source buffer with point where C-x C-b left it.
+          (let ((origin (with-current-buffer source (point))))
+            (quit-window)
+            (should (eq (current-buffer) source))
+            (should (equal (point) origin))))
+      (when (buffer-live-p source)
+        (kill-buffer source))
+      (dolist (buffer (buffer-list))
+        (when (buffer-live-p buffer)
+          (with-current-buffer buffer
+            (when (provided-mode-derived-p major-mode 'Buffer-menu-mode)
+              (kill-buffer buffer)))))
+      (when (buffer-live-p previous)
+        (switch-to-buffer previous)))))
+
 ;;; test-init-editor.el ends here
