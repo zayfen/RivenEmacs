@@ -205,7 +205,8 @@ do not recreate `lisp/custom.el` (it would shadow the built-in `custom`).
    - **Keymaps**: `init-keybindings` (registers its `after-init-hook` handler)
 3. **Deferred modules** are registered on `after-init-hook` at **depth -20**,
    so they load during startup at the front of `after-init-hook`, before the
-   default-depth handlers (desktop restore, keybinding application) and before
+   default-depth handlers (desktop restore when `rivenEmacs-session-enable`
+   is non-nil, keybinding application) and before
    the first redisplay. This is still synchronous startup work (not idle-deferred),
    so it adds to total startup time; `emacs-startup-hook`, where `early-init.el`
    restores the normal GC threshold, runs after them:

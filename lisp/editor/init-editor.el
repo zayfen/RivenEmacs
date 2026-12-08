@@ -10,14 +10,69 @@
 ;; *Occur* buffer makes the results editable and writes them back.
 (defun riven/occur-symbol ()
   "List the occurrences of the symbol at point in an *Occur* buffer.
-With no symbol at point, fall back to a plain `occur' prompt."
+With no symbol at point, fall back to a plain `occur' prompt.  Select
+the *Occur* window so its keys apply immediately; `q' there quits the
+window and returns to this buffer at its current position."
   (interactive)
   (let ((symbol (thing-at-point 'symbol)))
     (if symbol
         (occur (concat "\\<" (regexp-quote symbol) "\\>"))
-      (call-interactively #'occur))))
+      (call-interactively #'occur)))
+  (when-let* ((window (get-window-with-predicate
+                      (lambda (w)
+                        (provided-mode-derived-p
+                         (buffer-local-value 'major-mode (window-buffer w))
+                         'occur-mode)))))
+    (select-window window)))
 
 (global-set-key (kbd "C-;") #'riven/occur-symbol)
+
+;; Jumping between the occurrences of the symbol at point (symbol-overlay
+;; used to own these keys) is a plain word search over the current buffer.
+(defvar riven/jump-symbol-regexp nil
+  "Word-delimited regexp remembered by `riven/jump-symbol-next'/-prev'.
+It is refreshed whenever the jump starts from a symbol, so M-n / M-p
+keep cycling between its occurrences once point has left it.")
+
+(defun riven/jump-symbol--regexp ()
+  "Return the word-delimited regexp for an M-n / M-p symbol jump.
+Prefer the symbol at point and remember it; otherwise fall back to the
+symbol remembered by the previous jump."
+  (or (when-let* ((symbol (thing-at-point 'symbol)))
+        (setq riven/jump-symbol-regexp
+              (concat "\\<" (regexp-quote symbol) "\\>")))
+      riven/jump-symbol-regexp
+      (user-error "No symbol at point")))
+
+(defun riven/jump-symbol-next (&optional arg)
+  "Move to the next occurrence of the symbol at point.
+With ARG, move that many occurrences forward.  The search wraps around
+at the end of the buffer."
+  (interactive "p")
+  (let ((regexp (riven/jump-symbol--regexp)))
+    (dotimes (_ (or arg 1))
+      ;; Step off the occurrence at point so the search finds the next one.
+      (skip-syntax-forward "w_")
+      (unless (re-search-forward regexp nil 'move)
+        (goto-char (point-min))
+        (re-search-forward regexp))
+      (goto-char (match-beginning 0)))))
+
+(defun riven/jump-symbol-prev (&optional arg)
+  "Move to the previous occurrence of the symbol at point.
+With ARG, move that many occurrences backward.  The search wraps
+around at the beginning of the buffer."
+  (interactive "p")
+  (let ((regexp (riven/jump-symbol--regexp)))
+    (dotimes (_ (or arg 1))
+      (skip-syntax-backward "w_")
+      (unless (re-search-backward regexp nil 'move)
+        (goto-char (point-max))
+        (re-search-backward regexp))
+      (goto-char (match-beginning 0)))))
+
+(global-set-key (kbd "M-n") #'riven/jump-symbol-next)
+(global-set-key (kbd "M-p") #'riven/jump-symbol-prev)
 
 (use-package avy
   :vc (:url "https://github.com/abo-abo/avy")

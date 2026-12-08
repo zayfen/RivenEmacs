@@ -124,7 +124,7 @@ M-x riven/gptel-mcp-verify
 - `apheleia` 负责格式化，`C-S-i` 可对 region 或整个 buffer 格式化。
 - 拼写检查使用内置 `flyspell`（需 `hunspell` 或 `aspell`），`M-$` 修正拼写，`C-M-$` 切换词典。
 - `yasnippet` 统一代码片段能力，并兼容 snippet 字段跳转。
-- `desktop.el` 保存 buffer、point、窗口状态和历史，启动后按需懒恢复；会话文件固定存放在 `~/.cache/emacs/`，不会在退出时询问目录。
+- `desktop.el` 会话默认关闭（不在启动时恢复、也不在后台懒加载 buffer）；需要时用 `C-c x l` 手动加载、`C-c x s` 保存，或把 `rivenEmacs-session-enable` 设为 `t` 恢复自动行为。会话文件固定存放在 `~/.cache/emacs/`，不会在退出时询问目录。
 - Dired、Quickrun、Terminal、Docker、Feed、Lookup、Reader 等工具按模块维护；Ghostel 终端自动使用终端等宽 CJK 字体（Sarasa Term SC Nerd），避免中文被缩小。
 - Markdown 使用 `markdown-ts-appear` + 内置 `markdown-ts-mode` 原地渲染：阅读时隐藏标记、光标所在元素显示源码；首次使用先执行 `M-x install-essential-treesit-grammars` 安装 `markdown`/`markdown-inline` grammar，缺失时自动回退到 `markdown-mode`。
 - Markdown 也可以用 `etaf-md` 渲染到普通的 Emacs buffer 里：`C-c l p r` 在当前窗口打开阅读视图（`q` 返回源码），`C-c l p s` 开关左右分栏的实时预览；视图内按 `?` 查看按键（`n`/`p` 跳转标题、`M-t` 切换主题、`[`/`]` 调整宽度）。

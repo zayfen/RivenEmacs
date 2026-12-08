@@ -47,7 +47,7 @@
 
 (ert-deftest rivenEmacs-session-test-desktop-backend ()
   (should (featurep 'desktop))
-  (should (default-value 'desktop-save-mode))
+  (should (eq (default-value 'desktop-save-mode) rivenEmacs-session-enable))
   (should (eq desktop-save t))
   (should (equal desktop-path (list rivenEmacs-session-directory)))
   (should (equal desktop-dirname rivenEmacs-session-directory))
@@ -56,6 +56,7 @@
   (should (equal desktop-restore-eager rivenEmacs-session-restore-eager)))
 
 (ert-deftest rivenEmacs-session-test-default-values ()
+  (should-not rivenEmacs-session-enable)
   (should (equal rivenEmacs-session-auto-save-interval 30))
   (should-not rivenEmacs-session-save-geometry)
   (should (equal rivenEmacs-session-restore-eager 5)))

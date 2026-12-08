@@ -14,6 +14,15 @@
 ;; Customization Variables
 ;; ============================================================================
 
+(defcustom rivenEmacs-session-enable
+  nil
+  "Whether to enable the desktop session automatically.
+When nil (the default), no desktop is restored on startup, saved on
+exit, or lazily recreated in the background; the `C-c x' commands
+still load and save sessions on demand."
+  :type 'boolean
+  :group 'rivenEmacs)
+
 (defcustom rivenEmacs-session-directory
   (expand-file-name "emacs/" "~/.cache/")
   "Directory where the built-in desktop session file is stored.
@@ -195,12 +204,16 @@ letting `desktop-kill' prompt for a directory on exit."
 (add-to-list 'desktop-modes-not-to-save 'dired-mode)
 (add-to-list 'desktop-modes-not-to-save 'help-mode)
 
-(desktop-save-mode 1)
+;; The desktop session is disabled by default (no restore on startup, no
+;; lazy buffer recreation, no save on exit); `rivenEmacs-session-enable'
+;; or `M-x rivenEmacs-session-load' turns it back on.
+(when rivenEmacs-session-enable
+  (desktop-save-mode 1)
 
-;; desktop.el installs its own `desktop-read' on `after-init-hook' (depth 0).
-;; Run after it so a locked desktop cannot leave `desktop-dirname' nil and
-;; trigger the "Directory for desktop file" prompt at exit.
-(add-hook 'after-init-hook #'rivenEmacs-session-handle-desktop-read 90)
+  ;; desktop.el installs its own `desktop-read' on `after-init-hook' (depth 0).
+  ;; Run after it so a locked desktop cannot leave `desktop-dirname' nil and
+  ;; trigger the "Directory for desktop file" prompt at exit.
+  (add-hook 'after-init-hook #'rivenEmacs-session-handle-desktop-read 90))
 
 ;; ============================================================================
 ;; Provide Module
