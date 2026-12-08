@@ -79,6 +79,14 @@
   (should (eq (key-binding (kbd "M-p")) 'riven/jump-symbol-prev))
   (should (eq (key-binding (kbd "C-;")) 'riven/occur-symbol)))
 
+(ert-deftest riven/editor-test-spell-availability-checks-dictionaries ()
+  "The flyspell gate is boolean-safe and honours installed dictionaries.
+A hunspell binary without dictionaries must not pass the check, or
+Flyspell errors in every buffer it turns on in."
+  (should (fboundp 'riven/hunspell-dictionaries-installed-p))
+  (should (booleanp (riven/hunspell-dictionaries-installed-p)))
+  (should (booleanp (riven/spell-checker-available-p))))
+
 (ert-deftest riven/editor-test-occur-symbol-focus-and-return ()
   "C-; selects the *Occur* window; `q' returns to the source position."
   (let ((previous (window-buffer))

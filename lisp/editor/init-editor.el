@@ -116,15 +116,29 @@ around at the beginning of the buffer."
   (setq-default goggles-pulse t))
 
 ;; Spell checking uses the built-in Flyspell (jinx needed enchant instead);
-;; it activates as soon as hunspell or aspell is on PATH.
+;; it activates when a backend binary *and* its dictionaries are on PATH.
+(defun riven/hunspell-dictionaries-installed-p ()
+  "Return non-nil when hunspell finds at least one installed dictionary.
+Homebrew installs the hunspell binary without any dictionary files;
+enabling Flyspell then errors in every buffer, so ask hunspell itself
+(`hunspell -D' lists an absolute path per available dictionary on
+stderr) before trusting the binary alone."
+  (when-let* ((hunspell (executable-find "hunspell"))
+              (output (with-output-to-string
+                        (with-current-buffer standard-output
+                          (ignore-errors
+                            (call-process hunspell nil '(t t) nil "-D"))))))
+    (and (string-match-p "AVAILABLE DICTIONARIES[^\n]*\n/" output)
+         t)))
+
 (defun riven/spell-checker-available-p ()
-  "Return non-nil when an ispell backend binary is available."
-  (or (executable-find "hunspell")
+  "Return non-nil when an ispell backend with dictionaries is available."
+  (or (riven/hunspell-dictionaries-installed-p)
       (executable-find "aspell")
       (executable-find "ispell")))
 
 (unless (riven/spell-checker-available-p)
-  (message "flyspell idle: install hunspell or aspell to enable spell checking."))
+  (message "flyspell idle: install hunspell dictionaries (en_US.aff and en_US.dic in ~/Library/Spelling) to enable spell checking."))
 
 (use-package flyspell
   :ensure nil
