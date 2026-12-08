@@ -272,7 +272,7 @@ layers around the variable name and the saved value."
     (should (listp selected))
     (should selected)
     (dolist (package (append riven/test-retired-packages
-                             '(ace-window dashboard easysession general treesit-auto)))
+                             '(ace-window easysession general treesit-auto)))
       (should-not (memq package selected)))
     ;; Packages the configuration still declares stay selected.
     (dolist (package '(corfu vertico magit-todos exec-path-from-shell))

@@ -66,6 +66,7 @@
   "Load UI and editing foundation modules."
   (require 'init-theme)
   (require 'init-font)
+  (require 'init-dashboard)
   (require 'init-undo)
   (require 'init-autosave)
   (require 'init-which-key)

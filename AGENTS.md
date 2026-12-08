@@ -164,7 +164,7 @@ Every function needs a docstring. Use `defcustom` for user-configurable options:
 ```
 init.el / early-init.el      # assembly + startup performance only
 lisp/core/                   # env, config, defaults, helper, use-package
-lisp/ui/                     # theme, font, which-key
+lisp/ui/                     # theme, font, dashboard, which-key
 lisp/completion/             # minibuffer/vertico stack, consult, corfu, cape
 lisp/editor/                 # editing, format, pairs, fold, undo, markdown
 lisp/files/                  # dired/dirvish
@@ -196,7 +196,7 @@ do not recreate `lisp/custom.el` (it would shadow the built-in `custom`).
    `exec-path-from-shell` (deferred 2 s), `lisp/env.el`, package system.
 2. **Immediate modules** (in this order):
    - **Core**: `init-use-package` → `init-config` → `init-default` → `init-helper`
-   - **UI/editing**: theme, font, undo, autosave, which-key, minibuffer,
+   - **UI/editing**: theme, font, dashboard, undo, autosave, which-key, minibuffer,
      completion-ui, consult, vertico (shim), crux, editor, dired, format, jump,
      editorconfig, checker, pair, fold, markdown, treesit
    - **Writing**: `ews` (immediate) + `init-org` (lazy via `org-mode-hook`)
