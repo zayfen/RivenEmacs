@@ -50,14 +50,15 @@
   (should-not (key-binding (kbd "C-c ="))))
 
 (ert-deftest riven/agent-bindings-use-ai-code-entrypoints ()
-  "Agent keys live under `C-c a' and expose ai-code entrypoints only."
+  "Agent keys live under `C-c a' with the transient menu as the only entry."
   (riven/test-with-quiet-keybinding-diagnostics
    (riven/keybindings-config))
-  (should (eq (key-binding (kbd "C-c a 1")) #'ai-code-codex-cli))
-  (should (eq (key-binding (kbd "C-c a 2")) #'ai-code-opencode))
-  (should (eq (key-binding (kbd "C-c a 3")) #'ai-code-cursor-cli))
-  (should (eq (key-binding (kbd "C-c a 4")) #'ai-code-claude-code))
-  (should (eq (key-binding (kbd "C-c a 5")) #'ai-code-aider-cli))
+  (should (eq (key-binding (kbd "C-c a a")) #'ai-code-menu))
+  ;; The per-backend launch keys are retired: the menu's backend
+  ;; selector starts/resumes any backend.
+  (dolist (key '("C-c a 1" "C-c a 2" "C-c a 3" "C-c a 4" "C-c a 5"
+                 "C-c a w" "C-c a D"))
+    (should-not (key-binding (kbd key))))
   (should-not (key-binding (kbd "C-c = 1"))))
 
 (ert-deftest riven/early-init-initializes-package-system ()

@@ -167,15 +167,8 @@ hover documentation in the echo area (no key; toggle with
 | `C-c a R` | refactor region/buffer (gptel-extensions) |
 | `C-c a t` | translate region (review) |
 | `C-c a S` | summarize region (review) |
-| `C-c a w` | write article |
 | `C-c a W` | gptel Work mode (core agent tools) |
-| `C-c a D` | ask document |
-| `C-c a a` | ai-code-menu (agent menu) |
-| `C-c a 1` | codex |
-| `C-c a 2` | opencode |
-| `C-c a 3` | cursor-cli |
-| `C-c a 4` | claude-code |
-| `C-c a 5` | aider |
+| `C-c a a` | ai-code-menu (agent menu; starts/resumes any CLI backend) |
 | `C-c a d` | DeepSeek Harness client (dsh-emacs, session list) |
 | `C-c a M` | MCP tools (connect and verify) |
 

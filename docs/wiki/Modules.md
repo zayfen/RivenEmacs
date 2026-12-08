@@ -85,7 +85,7 @@ See **[AI-Integration](AI-Integration.md)** for details.
 | `init-gpt.el` | `gptel` (Zayfen / DeepSeek / OpenAI backends) + MCP tool servers. |
 | `init-gpt-helper.el` | Fallback commands + review workflow (`riven/gptel-review-mode`). |
 | `init-gpt-tools.el` | gptel core agent tools + `work` preset (`C-c a W`). |
-| `init-ai-code.el` | `ai-code` CLI agents (Codex/Claude Code/Opencode/Aider), launched from the AI hub with `C-c a 1`..`5` or the `C-c a a` menu. |
+| `init-ai-code.el` | `ai-code` CLI agents (Codex/Claude Code/Opencode/Aider), launched from the AI hub via the `C-c a a` Agent Menu and its backend selector. |
 | `init-dsh-emacs.el` | `dsh-emacs` — Emacs client for DeepSeek Harness (`C-c a d`): session list, streaming chat, subagents; lazy-loaded, manages its own `dsh web` server. |
 
 ## `lisp/lang/` — Per-Language Config
