@@ -122,6 +122,18 @@
                          ("melpa"  . "https://mirrors.tuna.tsinghua.edu.cn/elpa/melpa/")
                          ("etaf"   . "https://etaf.top/packages/")))
 
+(when (featurep 'native-compile)
+  (setq
+   native-comp-async-report-warnings-errors 'silent
+   native-comp-verbose 0 		; Turn off verbose messages in production
+   native-comp-debug 0 			; Turn off debug messages in production
+   ;; Make native compilation happens asynchronously.
+   native-comp-jit-compilation nil)
+
+  ;; Set the right directory to store the native compilation cache to avoid
+  ;; messing with "~/.emacs.d/".
+  (startup-redirect-eln-cache (concat local-dir "eln/")))
+
 (defun riven/initialize-package-system ()
   "Initialize package.el after RivenEmacs package directories are configured."
   (require 'package)
@@ -137,15 +149,3 @@
     (message "Package index missing, refreshing...")
     (package-refresh-contents)))
 (add-hook 'after-init-hook #'riven/package-refresh-if-missing 5)
-
-(when (featurep 'native-compile)
-  (setq
-   native-comp-async-report-warnings-errors 'silent
-   native-comp-verbose 0 		; Turn off verbose messages in production
-   native-comp-debug 0 			; Turn off debug messages in production
-   ;; Make native compilation happens asynchronously.
-   native-comp-jit-compilation nil)
-
-  ;; Set the right directory to store the native compilation cache to avoid
-  ;; messing with "~/.emacs.d/".
-  (startup-redirect-eln-cache (concat local-dir "eln/")))
